@@ -155,3 +155,9 @@
   border-color: #111827;
   font-weight: 600;
 }
+
+.month-nav {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}

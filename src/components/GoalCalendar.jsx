@@ -9,9 +9,18 @@ import { useGoalTracker } from '../useGoalTracker'
 import GoalStatusModal from './GoalStatusModal'
 
 export default function GoalCalendar({ uid }) {
-  const now = new Date()
-  const year = now.getFullYear()
-  const monthIndex = now.getMonth()
+  const today = new Date()
+  const currentYear = today.getFullYear()
+  const currentMonthIndex = today.getMonth()
+
+  const [viewDate, setViewDate] = useState({
+    year: currentYear,
+    monthIndex: currentMonthIndex,
+  })
+
+  const { year, monthIndex } = viewDate
+  const isCurrentMonth =
+    year === currentYear && monthIndex === currentMonthIndex
 
   const {
     monthlyGoal,
@@ -31,6 +40,22 @@ export default function GoalCalendar({ uid }) {
     setTargetInput(String(monthlyGoal?.targetDays ?? 20))
     setGoalTitleInput(monthlyGoal?.goalTitle ?? '')
   }, [monthlyGoal])
+
+  function moveMonth(delta) {
+    setViewDate(prev => {
+      const next = new Date(prev.year, prev.monthIndex + delta, 1)
+      return {
+        year: next.getFullYear(),
+        monthIndex: next.getMonth(),
+      }
+    })
+    setSelectedDateStr(null)
+  }
+
+  function goToCurrentMonth() {
+    setViewDate({ year: currentYear, monthIndex: currentMonthIndex })
+    setSelectedDateStr(null)
+  }
 
   const cells = buildMonthCells(year, monthIndex)
   const progress = calculateMonthlyProgress(
@@ -61,6 +86,36 @@ export default function GoalCalendar({ uid }) {
             <p className="goal-subtitle">{monthlyGoal.goalTitle}</p>
           )}
         </div>
+
+        <div className="month-nav" role="group" aria-label="달력 월 이동">
+          <button
+            type="button"
+            className="quiet"
+            disabled={busy}
+            onClick={() => moveMonth(-1)}
+          >
+            ◀ 이전 달
+          </button>
+          {!isCurrentMonth && (
+            <button
+              type="button"
+              className="quiet"
+              disabled={busy}
+              onClick={goToCurrentMonth}
+            >
+              이번 달
+            </button>
+          )}
+          <button
+            type="button"
+            className="quiet"
+            disabled={busy}
+            onClick={() => moveMonth(1)}
+          >
+            다음 달 ▶
+          </button>
+        </div>
+
         <div className="progress-summary">
           <strong>{progress.rate}%</strong>
           <span>
@@ -78,7 +133,7 @@ export default function GoalCalendar({ uid }) {
 
       <p className="calendar-summary">
         {progress.isGoalMet
-          ? `이번 달 목표(${progress.targetDays}일)를 달성했습니다.`
+          ? `${monthIndex + 1}월 목표(${progress.targetDays}일)를 달성했습니다.`
           : `목표까지 ${progress.remainingDays}일 남았습니다. (미달성 ${progress.missedCount}일)`}
       </p>
 
