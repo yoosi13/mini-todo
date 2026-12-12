@@ -28,8 +28,8 @@ function normalizeBookmarkInput(rawTitle, rawUrl) {
   if (!/^https?:\/\//i.test(url)) {
     url = `https://${url}`
   }
-  if (!/^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(url)) {
-    return { error: '올바른 웹 주소 형식을 입력하세요.' }
+  if (/\s/.test(url) || !/^https?:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+([/?#].*)?$/i.test(url)) {
+    return { error: 'http:// 또는 https://로 시작하는 올바른 웹 주소를 입력하세요.' }
   }
 
   return { title, url }
