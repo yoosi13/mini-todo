@@ -1,24 +1,91 @@
-// firestore.rules (기존 match /users/{uid}/todos/{todoId} 옆에 추가)
-match /users/{uid}/bookmarks/{bookmarkId} {
-  function isOwner() {
-    return request.auth != null && request.auth.uid == uid;
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    // 0. 기존 mini-todo 항목
+    match /users/{uid}/todos/{todoId} {
+      function validTodo() {
+        let data = request.resource.data;
+        return data.keys().hasAll(['title', 'done', 'createdAt'])
+          && data.keys().hasOnly(['title', 'done', 'createdAt'])
+          && data.title is string
+          && data.title.size() > 0 && data.title.size() <= 80
+          && data.title.matches('.*[^ ].*')
+          && data.done is bool
+          && data.createdAt is timestamp;
+      }
+
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && validTodo()
+        && request.resource.data.done == false
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(uid) && validTodo()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['title', 'done']);
+    }
+
+// 1. 상단 즐겨찾기 아이콘
+    match /users/{uid}/bookmarks/{bookmarkId} {
+      function validBookmark() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['title', 'url', 'createdAt'])
+          && d.keys().hasOnly(['title', 'url', 'createdAt', 'order'])
+          && d.title is string
+          && d.title.size() > 0 && d.title.size() <= 30
+          && d.title.matches('.*[^ ].*')
+          && d.url is string
+          && d.url.size() > 0 && d.url.size() <= 300
+          && (d.url.matches('https://.*') || d.url.matches('http://.*'))
+          && d.createdAt is timestamp
+          && (!('order' in d) || d.order is int);
+      }
+
+      allow read, delete: if isOwner(uid);
+      allow create: if isOwner(uid) && validBookmark()
+        && request.resource.data.createdAt == request.time;
+      allow update: if isOwner(uid) && validBookmark()
+        && request.resource.data.diff(resource.data)
+          .affectedKeys().hasOnly(['title', 'url']);
+    }
+
+    // 2. 이달의 목표치 (문서 ID 예: 'YYYY-MM')
+    match /users/{uid}/monthlyGoals/{yearMonth} {
+      function validMonthlyGoal() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['yearMonth', 'targetDays'])
+          && d.keys().hasOnly(['yearMonth', 'targetDays', 'goalTitle'])
+          && d.yearMonth is string
+          && d.yearMonth.matches('^[0-9]{4}-(0[1-9]|1[0-2])$')
+          && d.targetDays is int
+          && d.targetDays >= 1 && d.targetDays <= 31
+          && (!('goalTitle' in d) || (d.goalTitle is string && d.goalTitle.size() <= 50));
+      }
+
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validMonthlyGoal();
+    }
+
+    // 3. 날짜별 목표 달성 기록 -> 달력의 점(Dot)으로 표시 (문서 ID 예: 'YYYY-MM-DD')
+    match /users/{uid}/goalLogs/{dateStr} {
+      function validGoalLog() {
+        let d = request.resource.data;
+        return d.keys().hasAll(['date', 'achieved'])
+          && d.keys().hasOnly(['date', 'achieved', 'note'])
+          && d.date is string
+          && d.date.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$')
+          && d.achieved is bool
+          && (!('note' in d) || (d.note is string && d.note.size() <= 100));
+      }
+
+      allow read, delete: if isOwner(uid);
+      allow create, update: if isOwner(uid) && validGoalLog();
+    }
   }
-  function validBookmark() {
-    let d = request.resource.data;
-    return d.keys().hasAll(['title', 'url', 'createdAt'])
-      && d.keys().hasOnly(['title', 'url', 'createdAt'])
-      && d.title is string
-      && d.title.size() > 0 && d.title.size() <= 30
-      && d.title.matches('.*[^ ].*')
-      && d.url is string
-      && d.url.size() > 0 && d.url.size() <= 300
-      && (d.url.matches('https://.*') || d.url.matches('http://.*'))
-      && d.createdAt is timestamp;
-  }
-  allow read, delete: if isOwner();
-  allow create: if isOwner() && validBookmark()
-    && request.resource.data.createdAt == request.time;
-  allow update: if isOwner() && validBookmark()
-    && request.resource.data.diff(resource.data)
-      .affectedKeys().hasOnly(['title', 'url']);
 }
