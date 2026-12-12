@@ -5,6 +5,8 @@ import { errorMessage } from './errors'
 import { useAuth } from './useAuth'
 import AuthPanel from './components/AuthPanel.jsx'
 import BookmarkBar from './components/BookmarkBar.jsx'
+import GoalCalendar from './components/GoalCalendar'
+import './calendar.css'
 import TodoPanel from './components/TodoPanel.jsx'
 
 export default function App() {
@@ -50,6 +52,7 @@ export default function App() {
           {user ? (
             <>
               <BookmarkBar key={`bookmarks-${user.uid}`} uid={user.uid} />
+              <GoalCalendar key={`bookmarks-${user.uid}`} uid={user.uid} />
               <TodoPanel key={`todos-${user.uid}`} uid={user.uid} />
             </>
           ) : (
