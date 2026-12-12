@@ -4,6 +4,7 @@ import { auth, setupError } from './firebase'
 import { errorMessage } from './errors'
 import { useAuth } from './useAuth'
 import AuthPanel from './components/AuthPanel.jsx'
+import BookmarkBar from './components/BookmarkBar.jsx'
 import TodoPanel from './components/TodoPanel.jsx'
 
 export default function App() {
@@ -46,9 +47,14 @@ export default function App() {
           </div>}
           {(message || sessionError) && <p role="alert" className="error">{message || sessionError}</p>}
           {/* [화면] 계정이 바뀌면 key도 바뀌어 이전 목록과 입력 상태를 새로 만듭니다. */}
-          {user
-            ? <TodoPanel key={user.uid} uid={user.uid} />
-            : <AuthPanel />}
+          {user ? (
+            <>
+              <BookmarkBar key={`bookmarks-${user.uid}`} uid={user.uid} />
+              <TodoPanel key={`todos-${user.uid}`} uid={user.uid} />
+            </>
+          ) : (
+            <AuthPanel />
+          )}
         </>
       )}
       <footer>초급프로젝트 7주차 실습 · 사용자마다 자신의 할 일만 볼 수 있습니다.</footer>
