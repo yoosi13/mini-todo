@@ -1,4 +1,3 @@
-// src/components/GoalCalendar.jsx
 import { useEffect, useState } from 'react'
 import {
   buildMonthCells,
@@ -87,33 +86,26 @@ export default function GoalCalendar({ uid }) {
           )}
         </div>
 
-        <div className="month-nav" role="group" aria-label="달력 월 이동">
-          <button
-            type="button"
-            className="quiet"
-            disabled={busy}
-            onClick={() => moveMonth(-1)}
-          >
-            ◀ 이전 달
-          </button>
-          {!isCurrentMonth && (
+        <div className="month-nav-row">
+          <div className="month-nav" role="group" aria-label="달 이동">
             <button
               type="button"
-              className="quiet"
+              className="quiet month-nav-btn"
               disabled={busy}
-              onClick={goToCurrentMonth}
+              onClick={() => moveMonth(-1)}
             >
-              이번 달
+              ◀ 이전 달
             </button>
-          )}
-          <button
-            type="button"
-            className="quiet"
-            disabled={busy}
-            onClick={() => moveMonth(1)}
-          >
-            다음 달 ▶
-          </button>
+            <span className="month-nav-spacer" aria-hidden="true" />
+            <button
+              type="button"
+              className="quiet month-nav-btn"
+              disabled={busy}
+              onClick={() => moveMonth(1)}
+            >
+              다음 달 ▶
+            </button>
+          </div>
         </div>
 
         <div className="progress-summary">

@@ -5,6 +5,20 @@
   margin-bottom: 20px;
 }
 
+.calendar-top-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.calendar-title-block h2 {
+  margin: 0;
+  font-size: 22px;
+}
+
 .goal-subtitle {
   margin: 4px 0 0;
   font-size: 0.9rem;
@@ -14,7 +28,7 @@
 .progress-summary {
   display: flex;
   flex-direction: column;
-  align-items: flex-end;
+  align-items: center;
   gap: 2px;
 }
 
@@ -171,8 +185,35 @@
   font-weight: 600;
 }
 
-.month-nav {
+.month-nav-row {
   display: flex;
+  justify-content: center;
+  margin: 12px 0;
+}
+
+.month-nav {
+  display: grid;
+  grid-template-columns: 100px 48px 100px;
   align-items: center;
   gap: 8px;
+}
+
+.month-nav-btn {
+  width: 100%;
+  white-space: nowrap;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.month-nav-spacer {
+  display: inline-block;
+  width: 100%;
+}
+
+.month-nav-center {
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(226, 238, 244, 0.85);
+  user-select: none;
 }
