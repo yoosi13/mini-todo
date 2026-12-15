@@ -1,9 +1,8 @@
 // src/useGoalTracker.js
 import { useEffect, useState } from 'react'
-import { collection, doc, onSnapshot, query, where } from 'firebase/firestore'
-import { db } from './firebase'
 import { errorMessage } from './errors'
 import { getMonthKey, mapGoalLogsByDate } from './utils/goalMetrics'
+import { guardedGoalRepository } from './utils/guardedGoalRepository'
 import {
   createSaveMonthlyGoalCommand,
   createSetDayStatusCommand,
@@ -17,6 +16,7 @@ export function useGoalTracker(uid, year, monthIndex) {
   const [loading, setLoading] = useState(true)
   const { busy, message, setMessage, dispatch } = useCommandRunner()
 
+  // Observer: Firestore 변경 스냅샷 구독 및 월/사용자 변경 시 해제
   useEffect(() => {
     if (!uid) {
       setMonthlyGoal(null)
@@ -28,21 +28,15 @@ export function useGoalTracker(uid, year, monthIndex) {
     setLoading(true)
     setMessage('')
 
-    const goalRef = doc(db, 'users', uid, 'monthlyGoals', monthKey)
-    const logsQuery = query(
-      collection(db, 'users', uid, 'goalLogs'),
-      where('date', '>=', `${monthKey}-01`),
-      where('date', '<=', `${monthKey}-31`)
-    )
-
     let goalLoaded = false
     let logsLoaded = false
     const syncLoading = () => {
       if (goalLoaded && logsLoaded) setLoading(false)
     }
 
-    const unsubGoal = onSnapshot(
-      goalRef,
+    const unsubGoal = guardedGoalRepository.subscribeGoal(
+      uid,
+      monthKey,
       snap => {
         setMonthlyGoal(snap.exists() ? { id: snap.id, ...snap.data() } : null)
         goalLoaded = true
@@ -55,8 +49,9 @@ export function useGoalTracker(uid, year, monthIndex) {
       }
     )
 
-    const unsubLogs = onSnapshot(
-      logsQuery,
+    const unsubLogs = guardedGoalRepository.subscribeLogs(
+      uid,
+      monthKey,
       snap => {
         const rawDocs = snap.docs.map(item => ({ id: item.id, ...item.data() }))
         setLogsByDate(mapGoalLogsByDate(rawDocs))
@@ -76,27 +71,18 @@ export function useGoalTracker(uid, year, monthIndex) {
     }
   }, [uid, monthKey, setMessage])
 
+  // Command + Proxy: 명령 객체 생성 후 실행기(dispatch)에 위임
   function saveMonthlyGoal(targetDays, goalTitle = '') {
     if (!uid) {
       setMessage('로그인이 필요합니다.')
-      return Promise.resolve(false)
-    }
-    const parsedDays = Number(targetDays)
-    if (!Number.isInteger(parsedDays) || parsedDays < 1 || parsedDays > 31) {
-      setMessage('목표 일수는 1일부터 31일 사이의 정수로 입력하세요.')
-      return Promise.resolve(false)
-    }
-    const trimmedTitle = String(goalTitle ?? '').trim()
-    if (trimmedTitle.length > 50) {
-      setMessage('목표 제목은 50자 이내로 입력하세요.')
       return Promise.resolve(false)
     }
 
     const command = createSaveMonthlyGoalCommand({
       uid,
       monthKey,
-      targetDays: parsedDays,
-      goalTitle: trimmedTitle,
+      targetDays,
+      goalTitle,
     })
     return dispatch(command)
   }

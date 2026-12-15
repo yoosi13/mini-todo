@@ -1,39 +1,30 @@
-// src/utils/goalCommands.js
 import { useRef, useState } from 'react'
-import { deleteDoc, doc, setDoc } from 'firebase/firestore'
-import { db } from '../firebase'
 import { errorMessage } from '../errors'
-import { createGoalLogPayload, createMonthlyGoalPayload } from '../utils/goalMetrics'
+import { guardedGoalRepository } from '../utils/guardedGoalRepository'
 
-// Concrete Command 1: 월간 목표 저장 명령 객체 생성
 export function createSaveMonthlyGoalCommand({ uid, monthKey, targetDays, goalTitle }) {
   return {
     type: 'SAVE_MONTHLY_GOAL',
     execute() {
-      const payload = createMonthlyGoalPayload(monthKey, targetDays, goalTitle)
-      return setDoc(doc(db, 'users', uid, 'monthlyGoals', monthKey), payload)
+      return guardedGoalRepository.saveGoal(uid, monthKey, targetDays, goalTitle)
     },
   }
 }
 
-// Concrete Command 2: 일별 달성 상태 변경(달성/미달성/미기록) 명령 객체 생성
 export function createSetDayStatusCommand({ uid, dateStr, nextStatus, existingLog }) {
   return {
-    type: `SET_DAY_STATUS_${nextStatus.toUpperCase()}`,
+    type: `SET_DAY_STATUS_${String(nextStatus).toUpperCase()}`,
     execute() {
-      const logRef = doc(db, 'users', uid, 'goalLogs', dateStr)
       if (nextStatus === 'none') {
         if (!existingLog) return Promise.resolve()
-        return deleteDoc(logRef)
+        return guardedGoalRepository.deleteLog(uid, dateStr)
       }
       const achieved = nextStatus === 'achieved'
-      const payload = createGoalLogPayload(dateStr, achieved, existingLog?.note || '')
-      return setDoc(logRef, payload)
+      return guardedGoalRepository.saveLog(uid, dateStr, achieved, existingLog?.note || '')
     },
   }
 }
 
-// Invoker: Command 객체를 받아 중복 실행 차단, 로딩 상태, 오류 처리를 일괄 제어
 export function useCommandRunner() {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
