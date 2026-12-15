@@ -449,7 +449,21 @@ footer {
   z-index: 60;
 }
 
+.bookmark-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(4, 10, 16, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
 .bookmark-modal-card {
+  position: relative;
+  z-index: 10000;
   width: 100%;
   max-width: 500px;
   max-height: 88vh;

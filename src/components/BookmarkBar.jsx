@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { useBookmarks } from '../useBookmarks'
 
 function getFaviconUrl(rawUrl) {
@@ -150,150 +151,155 @@ export default function BookmarkBar({ uid }) {
         <p className="error" role="alert">{message}</p>
       )}
 
-      {isModalOpen && (
-        <div
-          className="modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="bookmark-modal-title"
-          onClick={e => {
-            if (e.target === e.currentTarget) closeModal()
-          }}
-        >
-          <div className="modal-card bookmark-modal-card" onClick={e => e.stopPropagation()}>
-            <div className="modal-header">
-              <h3 id="bookmark-modal-title">즐겨찾기 설정</h3>
-              <button
-                type="button"
-                className="quiet"
-                onClick={closeModal}
-                disabled={busy}
-              >
-                닫기
-              </button>
-            </div>
+      {isModalOpen &&
+        createPortal(
+          <div
+            className="modal-backdrop bookmark-modal-backdrop"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="bookmark-modal-title"
+            onClick={e => {
+              if (e.target === e.currentTarget) closeModal()
+            }}
+          >
+            <div
+              className="modal-card bookmark-modal-card"
+              onClick={e => e.stopPropagation()}
+            >
+              <div className="modal-header">
+                <h3 id="bookmark-modal-title">즐겨찾기 설정</h3>
+                <button
+                  type="button"
+                  className="quiet"
+                  onClick={closeModal}
+                  disabled={busy}
+                >
+                  닫기
+                </button>
+              </div>
 
-            <form className="bookmark-modal-add" onSubmit={handleAdd}>
-              <label className="sr-only" htmlFor="modal-bookmark-title">북마크 이름</label>
-              <input
-                id="modal-bookmark-title"
-                value={title}
-                onChange={e => setTitle(e.target.value)}
-                placeholder="사이트 이름 (예: GitHub)"
-                maxLength={30}
-                required
-                disabled={busy}
-              />
-              <label className="sr-only" htmlFor="modal-bookmark-url">북마크 주소</label>
-              <input
-                id="modal-bookmark-url"
-                value={url}
-                onChange={e => setUrl(e.target.value)}
-                placeholder="https://github.com"
-                maxLength={300}
-                required
-                disabled={busy}
-              />
-              <button
-                type="submit"
-                className="primary wide"
-                disabled={busy || !title.trim() || !url.trim()}
-              >
-                북마크 추가
-              </button>
-            </form>
+              <form className="bookmark-modal-add" onSubmit={handleAdd}>
+                <label className="sr-only" htmlFor="modal-bookmark-title">북마크 이름</label>
+                <input
+                  id="modal-bookmark-title"
+                  value={title}
+                  onChange={e => setTitle(e.target.value)}
+                  placeholder="사이트 이름 (예: GitHub)"
+                  maxLength={30}
+                  required
+                  disabled={busy}
+                />
+                <label className="sr-only" htmlFor="modal-bookmark-url">북마크 주소</label>
+                <input
+                  id="modal-bookmark-url"
+                  value={url}
+                  onChange={e => setUrl(e.target.value)}
+                  placeholder="https://github.com"
+                  maxLength={300}
+                  required
+                  disabled={busy}
+                />
+                <button
+                  type="submit"
+                  className="primary wide"
+                  disabled={busy || !title.trim() || !url.trim()}
+                >
+                  북마크 추가
+                </button>
+              </form>
 
-            {message && (
-              <p className="error bookmark-modal-error" role="alert">
-                {message}
-              </p>
-            )}
-
-            <div className="bookmark-manage-list">
-              {!bookmarks.length ? (
-                <p className="empty">등록된 북마크가 없습니다.</p>
-              ) : (
-                bookmarks.map(item => (
-                  <div key={item.id} className="bookmark-manage-row">
-                    {editingId === item.id ? (
-                      <form
-                        className="bookmark-edit-form"
-                        onSubmit={e => handleSaveEdit(e, item)}
-                      >
-                        <input
-                          value={editedTitle}
-                          onChange={e => setEditedTitle(e.target.value)}
-                          placeholder="이름"
-                          maxLength={30}
-                          required
-                          disabled={busy}
-                        />
-                        <input
-                          value={editedUrl}
-                          onChange={e => setEditedUrl(e.target.value)}
-                          placeholder="https://example.com"
-                          maxLength={300}
-                          required
-                          disabled={busy}
-                        />
-                        <div className="bookmark-actions">
-                          <button
-                            type="submit"
-                            className="primary"
-                            disabled={busy}
-                          >
-                            저장
-                          </button>
-                          <button
-                            type="button"
-                            className="quiet"
-                            disabled={busy}
-                            onClick={() => setEditingId(null)}
-                          >
-                            취소
-                          </button>
-                        </div>
-                      </form>
-                    ) : (
-                      <>
-                        <div className="bookmark-manage-info">
-                          <span className="bookmark-mini-circle" aria-hidden="true">
-                            <BookmarkCircleIcon key={`mini-${item.id}-${item.url}`} item={item} />
-                          </span>
-                          <div className="bookmark-manage-text">
-                            <strong>{item.title}</strong>
-                            <span>{item.url}</span>
-                          </div>
-                        </div>
-                        <div className="bookmark-actions">
-                          <button
-                            type="button"
-                            className="quiet"
-                            disabled={busy}
-                            onClick={() => startEdit(item)}
-                            aria-label={`${item.title} 수정`}
-                          >
-                            수정
-                          </button>
-                          <button
-                            type="button"
-                            className="quiet danger"
-                            disabled={busy}
-                            onClick={() => handleRemove(item)}
-                            aria-label={`${item.title} 삭제`}
-                          >
-                            삭제
-                          </button>
-                        </div>
-                      </>
-                    )}
-                  </div>
-                ))
+              {message && (
+                <p className="error bookmark-modal-error" role="alert">
+                  {message}
+                </p>
               )}
+
+              <div className="bookmark-manage-list">
+                {!bookmarks.length ? (
+                  <p className="empty">등록된 북마크가 없습니다.</p>
+                ) : (
+                  bookmarks.map(item => (
+                    <div key={item.id} className="bookmark-manage-row">
+                      {editingId === item.id ? (
+                        <form
+                          className="bookmark-edit-form"
+                          onSubmit={e => handleSaveEdit(e, item)}
+                        >
+                          <input
+                            value={editedTitle}
+                            onChange={e => setEditedTitle(e.target.value)}
+                            placeholder="이름"
+                            maxLength={30}
+                            required
+                            disabled={busy}
+                          />
+                          <input
+                            value={editedUrl}
+                            onChange={e => setEditedUrl(e.target.value)}
+                            placeholder="https://example.com"
+                            maxLength={300}
+                            required
+                            disabled={busy}
+                          />
+                          <div className="bookmark-actions">
+                            <button
+                              type="submit"
+                              className="primary"
+                              disabled={busy}
+                            >
+                              저장
+                            </button>
+                            <button
+                              type="button"
+                              className="quiet"
+                              disabled={busy}
+                              onClick={() => setEditingId(null)}
+                            >
+                              취소
+                            </button>
+                          </div>
+                        </form>
+                      ) : (
+                        <>
+                          <div className="bookmark-manage-info">
+                            <span className="bookmark-mini-circle" aria-hidden="true">
+                              <BookmarkCircleIcon key={`mini-${item.id}-${item.url}`} item={item} />
+                            </span>
+                            <div className="bookmark-manage-text">
+                              <strong>{item.title}</strong>
+                              <span>{item.url}</span>
+                            </div>
+                          </div>
+                          <div className="bookmark-actions">
+                            <button
+                              type="button"
+                              className="quiet"
+                              disabled={busy}
+                              onClick={() => startEdit(item)}
+                              aria-label={`${item.title} 수정`}
+                            >
+                              수정
+                            </button>
+                            <button
+                              type="button"
+                              className="quiet danger"
+                              disabled={busy}
+                              onClick={() => handleRemove(item)}
+                              aria-label={`${item.title} 삭제`}
+                            >
+                              삭제
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
-          </div>
-        </div>
-      )}
+          </div>,
+          document.body
+        )}
     </section>
   )
 }
