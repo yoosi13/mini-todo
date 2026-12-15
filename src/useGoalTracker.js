@@ -1,6 +1,7 @@
 // src/useGoalTracker.js
 import { useEffect, useState } from 'react'
 import { errorMessage } from './errors'
+import { getMonthKey, mapGoalLogsByDate } from './utils/goalMetrics'
 import { guardedGoalRepository } from './utils/guardedGoalRepository'
 import { goalSnapshotAdapter } from './utils/goalSnapshotAdapter'
 import {
