@@ -1,14 +1,14 @@
-/* src/calendar.css */
 .calendar-panel {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
+  margin-bottom: 20px;
 }
 
 .goal-subtitle {
   margin: 4px 0 0;
   font-size: 0.9rem;
-  opacity: 0.8;
+  color: rgba(226, 238, 244, 0.78);
 }
 
 .progress-summary {
@@ -22,13 +22,13 @@
   width: 100%;
   height: 10px;
   border-radius: 999px;
-  background: #e5e7eb;
+  background: rgba(255, 255, 255, 0.14);
   overflow: hidden;
 }
 
 .progress-bar-fill {
   height: 100%;
-  background: #16a34a;
+  background: linear-gradient(90deg, #22c55e 0%, #34d399 100%);
   transition: width 0.2s ease;
 }
 
@@ -44,6 +44,7 @@
   flex-direction: column;
   gap: 4px;
   font-size: 0.85rem;
+  margin: 0;
 }
 
 .calendar-grid {
@@ -57,14 +58,16 @@
   font-size: 0.8rem;
   font-weight: 600;
   padding: 6px 0;
+  color: rgba(214, 230, 238, 0.75);
 }
 
 .calendar-cell {
   min-height: 62px;
-  padding: 6px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  background: #ffffff;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.07);
+  color: #f8fbfd;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -73,9 +76,15 @@
   cursor: pointer;
 }
 
+.calendar-cell:hover:not(.is-empty) {
+  background: rgba(255, 255, 255, 0.14);
+}
+
 .calendar-cell.is-empty {
   border-style: dashed;
-  opacity: 0.35;
+  border-color: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.02);
+  opacity: 0.4;
   cursor: default;
 }
 
@@ -89,6 +98,7 @@
   align-items: center;
   gap: 5px;
   font-size: 0.75rem;
+  color: rgba(226, 238, 244, 0.85);
 }
 
 .status-dot {
@@ -100,17 +110,18 @@
 }
 
 .dot-achieved {
-  background: #16a34a;
+  background: #4ade80;
 }
 
 .dot-missed {
-  background: #dc2626;
+  background: #f87171;
 }
 
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(4, 10, 16, 0.65);
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -121,10 +132,12 @@
 .modal-card {
   width: 100%;
   max-width: 360px;
-  background: #ffffff;
-  border-radius: 12px;
+  background: #152838;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #f8fbfd;
+  border-radius: 14px;
   padding: 18px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.45);
 }
 
 .modal-header {
@@ -145,14 +158,16 @@
   align-items: center;
   gap: 8px;
   padding: 10px 12px;
-  border-radius: 8px;
-  border: 1px solid #d1d5db;
-  background: #ffffff;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  color: #f8fbfd;
   cursor: pointer;
 }
 
 .option-btn.is-selected {
-  border-color: #111827;
+  border-color: #7dd3fc;
+  background: rgba(125, 211, 252, 0.16);
   font-weight: 600;
 }
 
