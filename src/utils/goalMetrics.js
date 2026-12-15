@@ -1,4 +1,5 @@
 import { goalFactory } from './goalFactory'
+import { resolveDayStatusState } from './dayStatusState'
 
 export const BOOKMARK_VALIDATION_STRATEGIES = {
   title(rawTitle) {
@@ -37,13 +38,8 @@ export function normalizeBookmarkInput(rawTitle, rawUrl) {
 }
 
 export function resolveDayStatus(log) {
-  if (!log || typeof log.achieved !== 'boolean') {
-    return { status: 'none', label: '미기록' }
-  }
-  if (log.achieved) {
-    return { status: 'achieved', label: '달성' }
-  }
-  return { status: 'missed', label: '미달성' }
+  const { status, label } = resolveDayStatusState(log)
+  return { status, label }
 }
 
 export function getMonthKey(year, monthIndex) {
