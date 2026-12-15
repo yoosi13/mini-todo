@@ -1,5 +1,6 @@
 // src/components/GoalStatusModal.jsx
 import { useEffect } from 'react'
+import { createPortal } from 'react-dom'
 import { resolveDayStatus } from '../utils/goalMetrics'
 
 export default function GoalStatusModal({
@@ -27,7 +28,7 @@ export default function GoalStatusModal({
 
   const { status, label } = resolveDayStatus(currentLog)
 
-  return (
+  return createPortal(
     <div
       className="modal-backdrop"
       role="presentation"
@@ -96,6 +97,7 @@ export default function GoalStatusModal({
           </p>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   )
 }
