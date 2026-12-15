@@ -1,5 +1,6 @@
 import { goalFactory } from './goalFactory'
 import { resolveDayStatusState } from './dayStatusState'
+import { evaluateMonthlyProgress } from './goalProgressStrategy'
 
 export const BOOKMARK_VALIDATION_STRATEGIES = {
   title(rawTitle) {
@@ -73,7 +74,13 @@ export function mapGoalLogsByDate(docs) {
 
 // --- 월간 달성률 계산 ---
 
-export function calculateMonthlyProgress(logsByDate, year, monthIndex, targetDays = 20) {
+export function calculateMonthlyProgress(
+  logsByDate,
+  year,
+  monthIndex,
+  targetDays = 20,
+  strategyKey = 'targetDays'
+) {
   const prefix = `${getMonthKey(year, monthIndex)}-`
   const safeTarget = Number.isInteger(targetDays) && targetDays >= 1 ? targetDays : 20
 
@@ -86,15 +93,14 @@ export function calculateMonthlyProgress(logsByDate, year, monthIndex, targetDay
     else if (log?.achieved === false) missedCount += 1
   })
 
-  const rate = Math.min(100, Math.round((achievedCount / safeTarget) * 100))
-  const remainingDays = Math.max(0, safeTarget - achievedCount)
-
-  return {
-    achievedCount,
-    missedCount,
-    targetDays: safeTarget,
-    rate,
-    remainingDays,
-    isGoalMet: achievedCount >= safeTarget,
-  }
+  return evaluateMonthlyProgress(
+    {
+      achievedCount,
+      missedCount,
+      targetDays: safeTarget,
+      year,
+      monthIndex,
+    },
+    strategyKey
+  )
 }
