@@ -96,7 +96,14 @@ export default function GoalCalendar({ uid }) {
             >
               ◀ 이전 달
             </button>
-            <span className="month-nav-spacer" aria-hidden="true" />
+            <button
+              type="button"
+              className="quiet month-nav-btn"
+              disabled={busy || isCurrentMonth}
+              onClick={goToCurrentMonth}
+            >
+              이번 달
+            </button>
             <button
               type="button"
               className="quiet month-nav-btn"

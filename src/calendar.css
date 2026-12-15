@@ -193,7 +193,7 @@
 
 .month-nav {
   display: grid;
-  grid-template-columns: 100px 48px 100px;
+  grid-template-columns: 100px 84px 100px;
   align-items: center;
   gap: 8px;
 }
