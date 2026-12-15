@@ -1,4 +1,3 @@
-// src/proxies/guardedGoalRepository.js
 import { goalRepository } from '../utils/goalRepository'
 
 const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/

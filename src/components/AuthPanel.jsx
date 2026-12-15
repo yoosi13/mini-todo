@@ -50,12 +50,12 @@ export default function AuthPanel() {
         <input id="password" value={password} onChange={event => setPassword(event.target.value)}
           type="password" required disabled={busy} minLength={isSignup ? 12 : 6}
           autoComplete={isSignup ? 'new-password' : 'current-password'} />
-        <p className="hint">{isSignup ? '12자 이상으로 입력하세요.' : '가입한 이메일과 비밀번호로 로그인해주세요.'}</p>
+        <p className="hint">{isSignup ? '12자 이상으로 입력해주세요.' : '가입한 이메일과 비밀번호로 로그인해주세요.'}</p>
         {message && <p className="error" role="alert">{message}</p>}
         <button className="primary wide" disabled={busy}>{busy ? '처리 중…' : isSignup ? '계정 만들기' : '로그인'}</button>
       </form>
       <button className="quiet mode" disabled={busy} onClick={changeMode}>
-        {isSignup ? '계정이 있나요? 로그인' : '처음인가요? 회원가입'}
+        {isSignup ? '가입된 계정으로 로그인' : '처음이신가요? 회원가입'}
       </button>
     </section>
   )

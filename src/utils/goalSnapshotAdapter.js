@@ -1,5 +1,3 @@
-// src/utils/goalSnapshotAdapter.js
-
 export const goalSnapshotAdapter = {
   // Adaptee: Firestore DocumentSnapshot -> Target: 도메인 monthlyGoal 객체 또는 null
   toMonthlyGoal(docSnap) {

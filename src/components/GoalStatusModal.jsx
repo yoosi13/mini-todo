@@ -1,4 +1,3 @@
-// src/components/GoalStatusModal.jsx
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { resolveDayStatus } from '../utils/goalMetrics'
