@@ -2,6 +2,7 @@
 import { useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { resolveDayStatus } from '../utils/goalMetrics'
+import { useBodyScrollLock } from '../utils/useBodyScrollLock'
 
 export default function GoalStatusModal({
   dateStr,
@@ -11,6 +12,8 @@ export default function GoalStatusModal({
   onSelectStatus,
   onClose,
 }) {
+  useBodyScrollLock(Boolean(dateStr))
+
   useEffect(() => {
     if (!dateStr) return undefined
 

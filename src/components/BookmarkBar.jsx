@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useBookmarks } from '../useBookmarks'
+import { useBodyScrollLock } from '../utils/useBodyScrollLock'
 
 function getFaviconUrl(rawUrl) {
   try {
@@ -54,6 +55,8 @@ export default function BookmarkBar({ uid }) {
   const [editingId, setEditingId] = useState(null)
   const [editedTitle, setEditedTitle] = useState('')
   const [editedUrl, setEditedUrl] = useState('')
+
+  useBodyScrollLock(isModalOpen)
 
   function closeModal() {
     if (busy) return
