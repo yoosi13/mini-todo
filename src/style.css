@@ -58,10 +58,10 @@ input:focus-visible {
   justify-content: space-between;
   gap: 16px;
   min-height: 44px;
-  color: rgba(214, 230, 238, 0.78);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.2px;
+  color: rgba(235, 244, 248, 0.88);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   padding-bottom: 16px;
   margin-bottom: 28px;
@@ -71,8 +71,6 @@ input:focus-visible {
   display: flex;
   align-items: center;
   gap: 10px;
-  letter-spacing: normal;
-  font-weight: 500;
 }
 
 .intro {
@@ -232,6 +230,14 @@ button:hover:not(:disabled) {
 .account-email {
   color: rgba(235, 244, 248, 0.88);
   font-size: 13px;
+}
+
+.account-email,
+.masthead-status {
+  color: rgba(235, 244, 248, 0.88);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.2px;
 }
 
 .masthead-logout {
@@ -620,5 +626,15 @@ footer {
 
   .todo-list button {
     padding: 10px 8px;
+  }
+
+  .bookmark-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .bookmark-settings-btn {
+    flex-shrink: 0;
   }
 }

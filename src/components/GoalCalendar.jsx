@@ -78,41 +78,12 @@ export default function GoalCalendar({ uid }) {
 
   return (
     <section className="panel calendar-panel" aria-label="이달의 목표 및 달성 달력">
-      <div className="section-heading">
-        <div>
+      <div className="calendar-header-top">
+        <div className="calendar-title-wrap">
           <h2>{year}년 {monthIndex + 1}월 목표 달력</h2>
           {monthlyGoal?.goalTitle && (
             <p className="goal-subtitle">{monthlyGoal.goalTitle}</p>
           )}
-        </div>
-
-        <div className="month-nav-row">
-          <div className="month-nav" role="group" aria-label="달 이동">
-            <button
-              type="button"
-              className="quiet month-nav-btn"
-              disabled={busy}
-              onClick={() => moveMonth(-1)}
-            >
-              ◀ 이전 달
-            </button>
-            <button
-              type="button"
-              className="quiet month-nav-btn"
-              disabled={busy || isCurrentMonth}
-              onClick={goToCurrentMonth}
-            >
-              이번 달
-            </button>
-            <button
-              type="button"
-              className="quiet month-nav-btn"
-              disabled={busy}
-              onClick={() => moveMonth(1)}
-            >
-              다음 달 ▶
-            </button>
-          </div>
         </div>
 
         <div className="progress-summary">
@@ -120,6 +91,35 @@ export default function GoalCalendar({ uid }) {
           <span>
             {progress.achievedCount}일 달성 / 목표 {progress.targetDays}일
           </span>
+        </div>
+      </div>
+
+      <div className="month-nav-row">
+        <div className="month-nav" role="group" aria-label="달 이동">
+          <button
+            type="button"
+            className="quiet month-nav-btn"
+            disabled={busy}
+            onClick={() => moveMonth(-1)}
+          >
+            ◀ 이전 달
+          </button>
+          <button
+            type="button"
+            className="quiet month-nav-btn"
+            disabled={busy || isCurrentMonth}
+            onClick={goToCurrentMonth}
+          >
+            이번 달
+          </button>
+          <button
+            type="button"
+            className="quiet month-nav-btn"
+            disabled={busy}
+            onClick={() => moveMonth(1)}
+          >
+            다음 달 ▶
+          </button>
         </div>
       </div>
 

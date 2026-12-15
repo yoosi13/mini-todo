@@ -16,7 +16,9 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  text-align: right;
   gap: 2px;
+  flex-shrink: 0;
 }
 
 .progress-bar {
@@ -49,6 +51,22 @@
   gap: 4px;
   font-size: 0.85rem;
   margin: 0;
+}
+
+.calendar-header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.calendar-title-wrap {
+  min-width: 0;
+}
+
+.calendar-title-wrap h2 {
+  margin: 0;
+  font-size: 22px;
 }
 
 .calendar-grid {
@@ -192,4 +210,14 @@
   white-space: nowrap;
   padding: 8px 10px;
   font-size: 13px;
+}
+
+@media (max-width: 600px) {
+  .calendar-title-wrap h2 {
+    font-size: 19px;
+  }
+
+  .progress-summary {
+    font-size: 13px;
+  }
 }
