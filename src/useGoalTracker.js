@@ -1,26 +1,21 @@
 // src/useGoalTracker.js
-import { useEffect, useRef, useState } from 'react'
-import {
-  collection,
-  deleteDoc,
-  doc,
-  onSnapshot,
-  query,
-  setDoc,
-  where,
-} from 'firebase/firestore'
+import { useEffect, useState } from 'react'
+import { collection, doc, onSnapshot, query, where } from 'firebase/firestore'
 import { db } from './firebase'
 import { errorMessage } from './errors'
-import { getMonthKey } from './utils/goalMetrics'
+import { getMonthKey, mapGoalLogsByDate } from './utils/goalMetrics'
+import {
+  createSaveMonthlyGoalCommand,
+  createSetDayStatusCommand,
+  useCommandRunner,
+} from './utils/goalCommands'
 
 export function useGoalTracker(uid, year, monthIndex) {
   const monthKey = getMonthKey(year, monthIndex)
   const [monthlyGoal, setMonthlyGoal] = useState(null)
   const [logsByDate, setLogsByDate] = useState({})
   const [loading, setLoading] = useState(true)
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState('')
-  const pending = useRef(false)
+  const { busy, message, setMessage, dispatch } = useCommandRunner()
 
   useEffect(() => {
     if (!uid) {
@@ -63,12 +58,8 @@ export function useGoalTracker(uid, year, monthIndex) {
     const unsubLogs = onSnapshot(
       logsQuery,
       snap => {
-        const nextMap = {}
-        snap.docs.forEach(item => {
-          const data = item.data()
-          nextMap[data.date || item.id] = { id: item.id, ...data }
-        })
-        setLogsByDate(nextMap)
+        const rawDocs = snap.docs.map(item => ({ id: item.id, ...item.data() }))
+        setLogsByDate(mapGoalLogsByDate(rawDocs))
         logsLoaded = true
         syncLoading()
       },
@@ -83,65 +74,46 @@ export function useGoalTracker(uid, year, monthIndex) {
       unsubGoal()
       unsubLogs()
     }
-  }, [uid, monthKey])
-
-  async function run(action) {
-    if (pending.current) return false
-    pending.current = true
-    setBusy(true)
-    setMessage('')
-    try {
-      await action()
-      return true
-    } catch (err) {
-      setMessage(errorMessage(err))
-      return false
-    } finally {
-      pending.current = false
-      setBusy(false)
-    }
-  }
+  }, [uid, monthKey, setMessage])
 
   function saveMonthlyGoal(targetDays, goalTitle = '') {
+    if (!uid) {
+      setMessage('로그인이 필요합니다.')
+      return Promise.resolve(false)
+    }
     const parsedDays = Number(targetDays)
     if (!Number.isInteger(parsedDays) || parsedDays < 1 || parsedDays > 31) {
       setMessage('목표 일수는 1일부터 31일 사이의 정수로 입력하세요.')
       return Promise.resolve(false)
     }
-
     const trimmedTitle = String(goalTitle ?? '').trim()
     if (trimmedTitle.length > 50) {
       setMessage('목표 제목은 50자 이내로 입력하세요.')
       return Promise.resolve(false)
     }
 
-    const payload = {
-      yearMonth: monthKey,
+    const command = createSaveMonthlyGoalCommand({
+      uid,
+      monthKey,
       targetDays: parsedDays,
-      ...(trimmedTitle ? { goalTitle: trimmedTitle } : {}),
-    }
-
-    return run(() =>
-      setDoc(doc(db, 'users', uid, 'monthlyGoals', monthKey), payload)
-    )
+      goalTitle: trimmedTitle,
+    })
+    return dispatch(command)
   }
 
   function setDayStatus(dateStr, nextStatus, existingLog) {
-    const logRef = doc(db, 'users', uid, 'goalLogs', dateStr)
-
-    if (nextStatus === 'none') {
-      if (!existingLog) return Promise.resolve(true)
-      return run(() => deleteDoc(logRef))
+    if (!uid) {
+      setMessage('로그인이 필요합니다.')
+      return Promise.resolve(false)
     }
 
-    const achieved = nextStatus === 'achieved'
-    const payload = {
-      date: dateStr,
-      achieved,
-      ...(existingLog?.note ? { note: existingLog.note } : {}),
-    }
-
-    return run(() => setDoc(logRef, payload))
+    const command = createSetDayStatusCommand({
+      uid,
+      dateStr,
+      nextStatus,
+      existingLog,
+    })
+    return dispatch(command)
   }
 
   return {
