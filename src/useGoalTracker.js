@@ -1,8 +1,8 @@
 // src/useGoalTracker.js
 import { useEffect, useState } from 'react'
 import { errorMessage } from './errors'
-import { getMonthKey, mapGoalLogsByDate } from './utils/goalMetrics'
 import { guardedGoalRepository } from './utils/guardedGoalRepository'
+import { goalSnapshotAdapter } from './utils/goalSnapshotAdapter'
 import {
   createSaveMonthlyGoalCommand,
   createSetDayStatusCommand,
@@ -38,7 +38,7 @@ export function useGoalTracker(uid, year, monthIndex) {
       uid,
       monthKey,
       snap => {
-        setMonthlyGoal(snap.exists() ? { id: snap.id, ...snap.data() } : null)
+        setMonthlyGoal(goalSnapshotAdapter.toMonthlyGoal(snap))
         goalLoaded = true
         syncLoading()
       },
@@ -53,8 +53,7 @@ export function useGoalTracker(uid, year, monthIndex) {
       uid,
       monthKey,
       snap => {
-        const rawDocs = snap.docs.map(item => ({ id: item.id, ...item.data() }))
-        setLogsByDate(mapGoalLogsByDate(rawDocs))
+        setLogsByDate(goalSnapshotAdapter.toLogsByDate(snap))
         logsLoaded = true
         syncLoading()
       },
