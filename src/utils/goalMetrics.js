@@ -1,4 +1,5 @@
-// src/utils/goalMetrics.js
+import { goalFactory } from './goalFactory'
+
 export const BOOKMARK_VALIDATION_STRATEGIES = {
   title(rawTitle) {
     const title = String(rawTitle ?? '').trim()
@@ -15,7 +16,10 @@ export const BOOKMARK_VALIDATION_STRATEGIES = {
     if (!/^https?:\/\//i.test(url)) {
       url = `https://${url}`
     }
-    if (/\s/.test(url) || !/^https?:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+([/?#].*)?$/i.test(url)) {
+    if (
+      /\s/.test(url) ||
+      !/^https?:\/\/[a-z0-9-]+(\.[a-z0-9-]+)+([/?#].*)?$/i.test(url)
+    ) {
       return { error: 'http:// 또는 https://로 시작하는 올바른 웹 주소를 입력하세요.' }
     }
     return { value: url }
@@ -47,42 +51,22 @@ export function getMonthKey(year, monthIndex) {
   return `${year}-${mm}`
 }
 
-// Factory: 달력 셀 및 Firestore 문서 페이로드 생성
-export function buildMonthCells(year, monthIndex) {
-  const firstDayOfWeek = new Date(year, monthIndex, 1).getDay()
-  const daysInMonth = new Date(year, monthIndex + 1, 0).getDate()
-  const monthKey = getMonthKey(year, monthIndex)
-  const cells = []
+// --- Factory 위임 (상세 생성 로직은 src/utils/goalFactory.js의 goalFactory에 캡슐화) ---
 
-  for (let i = 0; i < firstDayOfWeek; i += 1) {
-    cells.push({ type: 'empty', key: `empty-${monthKey}-${i}` })
-  }
-  for (let day = 1; day <= daysInMonth; day += 1) {
-    const dd = String(day).padStart(2, '0')
-    const dateStr = `${monthKey}-${dd}`
-    cells.push({ type: 'day', day, dateStr, key: dateStr })
-  }
-  return cells
+export function buildMonthCells(year, monthIndex) {
+  return goalFactory.createMonthCells(year, monthIndex)
 }
 
 export function createMonthlyGoalPayload(monthKey, targetDays, goalTitle = '') {
-  const trimmedTitle = String(goalTitle ?? '').trim()
-  return {
-    yearMonth: monthKey,
-    targetDays: Number(targetDays),
-    ...(trimmedTitle ? { goalTitle: trimmedTitle } : {}),
-  }
+  return goalFactory.createMonthlyGoalPayload(monthKey, targetDays, goalTitle)
 }
 
 export function createGoalLogPayload(dateStr, achieved, existingNote = '') {
-  return {
-    date: dateStr,
-    achieved: Boolean(achieved),
-    ...(existingNote ? { note: existingNote } : {}),
-  }
+  return goalFactory.createGoalLogPayload(dateStr, achieved, existingNote)
 }
 
-// Adapter/Mapper: Firestore 스냅샷 문서 배열 -> YYYY-MM-DD 맵 변환
+// --- Adapter / Mapper: Firestore 문서 배열 -> 날짜 맵 변환 ---
+
 export function mapGoalLogsByDate(docs) {
   return (docs || []).reduce((acc, docItem) => {
     const key = docItem.date || docItem.id
@@ -90,6 +74,8 @@ export function mapGoalLogsByDate(docs) {
     return acc
   }, {})
 }
+
+// --- 월간 달성률 계산 ---
 
 export function calculateMonthlyProgress(logsByDate, year, monthIndex, targetDays = 20) {
   const prefix = `${getMonthKey(year, monthIndex)}-`
