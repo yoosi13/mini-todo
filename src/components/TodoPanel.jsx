@@ -60,7 +60,7 @@ export default function TodoPanel({ uid }) {
           </li>
         ))}
       </ul>
-      <p className="hint">최근 생성한 50개까지 표시합니다. 변경 사항은 Firebase에 저장됩니다.</p>
+      <p className="hint">최근 생성한 50개까지 표시합니다.</p>
     </section>
   )
 }

@@ -54,13 +54,25 @@ input:focus-visible {
 
 .masthead {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  color: rgba(214, 230, 238, 0.72);
+  gap: 16px;
+  min-height: 44px;
+  color: rgba(214, 230, 238, 0.78);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 1.3px;
+  letter-spacing: 1.2px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-  padding-bottom: 20px;
+  padding-bottom: 16px;
+  margin-bottom: 28px;
+}
+
+.masthead-account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  letter-spacing: normal;
+  font-weight: 500;
 }
 
 .intro {
@@ -215,6 +227,23 @@ button:hover:not(:disabled) {
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: rgba(226, 238, 244, 0.86);
   font-size: 14px;
+}
+
+.account-email {
+  color: rgba(235, 244, 248, 0.88);
+  font-size: 13px;
+}
+
+.masthead-logout {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 8px;
+}
+
+.status-text {
+  color: rgba(226, 238, 244, 0.8);
+  text-align: center;
+  padding: 10px 0;
 }
 
 .add-form,
